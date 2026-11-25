@@ -6,7 +6,7 @@ day kill	active	kill <nick>	Can kill at day
 night spy	active	spy <nick>	Can check someone's role at night
 day spy	active	spy <nick>	Same as above except that the ability can be used at day
 reveal	active	reveal	Can reveal at day. Upon this ability is used, the game bot would announce the player's role.
-stalk	active	stalk <nick>	Can check where certain player went to at night
-snoop	active	snoop <nick>	Can check the player's is evil or not (cannot tell between neutral or good)
+stalk	active	stalk <nick>	Can check where a certain player went to at night
+snoop	active	snoop <nick>	Can check whether the player is evil or not (cannot tell good from neutral). Can be used at night.
 upgrade	active	upgrade <nick>	Can upgrade a player at day
 guard-safe	passive	-	For evil role, if the player is guarded, it won't kill whoever guarding it
