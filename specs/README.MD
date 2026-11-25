@@ -30,6 +30,12 @@ The following configurations are available:
 
 They're to be supplied in an INI format file. It's passed into the program as an argument.
 
+# Game State
+
+* idle: No game's been running
+* joining-window: The users can join the game but the game hasn't been started
+* in-progress: The game is in-progress.
+
 # Commands
 
 There are two kinds of commands. Public commands and private commands.
@@ -41,11 +47,11 @@ For private commands, it's used with /notice.
 Public commands (command prefix required):
 
 * nicks: Highlight all users in the channel except the bot itself, to tell the users that a game is starting
-* start: Start the Yandere game if there's in-progress game. Allows 60 seconds for players to join and if the other player uses the start command, the player joins the game. If there aren't enough players, it'll wait for another 60 seconds. If there still isn't enough player, announce that there isn't enough player to start the game and in that case, the game won't be started.
+* start: Switch to joining-window state if the game is in idle state. Allows 60 seconds for players to join. If other players use the start command during the joining-window, they join the game. If there aren't enough players, it'll wait for another 60 seconds. If there still isn't enough player, announce that there isn't enough player to start the game and in that case, the game won't be started and the game state returns to idle.
 * join: Alias of start
 * y: Alias of start
-* hurry: Can only be used whil there's an in-progress game. If 50% or more of the living players had run this command during the phase, the phase would end in 1 minute. If it happens during the day, the message "People are getting impatient! You all have 1 minute to cast your vote before the day ends. We're still waiting on <list of undecided players>" would be sent to the public channel. If it happens during the night, the message "People are getting impatient! The night roles have 1 minute to make their decisions before the night ends." would be sent to the public channel, and for the roles that have unspent ability for the night the bot would send "I need a decision from you." along with all of the <ability-notice> of the role via /notice.
-* vote <nick>: vote the username. When the player had casted their vote, this message would be shown: "<nick> has voted for <nick2>. <stats of the vote against each player, abstain and undecided>"
+* hurry: Can only be used while the game state is in-progress. If 50% or more of the living players had run this command during the phase, the phase would end in 1 minute. If it happens during the day, the message "People are getting impatient! You all have 1 minute to cast your vote before the day ends. We're still waiting on <list of undecided players>" would be sent to the public channel. If it happens during the night, the message "People are getting impatient! The night roles have 1 minute to make their decisions before the night ends." would be sent to the public channel, and for the roles that have unspent ability for the night the bot would send "I need a decision from you." along with all of the <ability-notice> of the role via /notice.
+* vote <nick>: vote the username. When the player has casted their vote, this message would be shown: "<nick> has voted for <nick2>. <stats of the vote against each player, abstain and undecided>". The player can switch vote by re-issuing this command. The player can also vote for himself.
 * abstain: The player chose to abstain from voting. This message would be shown: "<nick> had voted to abstain. <stats of the vote against each player, abstain and undecided>"
 * terminate: If the yandere game is in-progress, force-stops the Yandere game. Anyone can use it.
 
@@ -54,19 +60,20 @@ The format of "stats of the vote against each player, abstain and undecided" is 
 Private commands (command prefix not required):
 
 * All commands related to ability are private. See `ability_description.tab` for the commands
-* Upon the beginning on phase and that an ability is available for use, or upon upgrade with unspent ability, the player would be notified via /notice with the instruction of usage of the ability, including the command for using it and its effect.
+* At the beginning of a phase in which an ability is available for use, or upon upgrade to a role with an unspent ability, the player is notified via /notice with the instruction of usage of the ability, including the command for using it and its effect.
 * If the player had attempted to perform an ability that he couldn't do, he'd be informed of the reason (e.g. his role doesn't have such an ability, his ability had been consumed and cannot be used anymore, his ability has been used for the day and cannot be used until the next day)
 * done: Can be used for choosing not to perform any further action at night so that the bot would not wait for the night action.
 
 Error messages:
 
 * Private ability command sent in the wrong phase: "You cannot use your <ability> ability at <day/night>"
-* vote or abstain at night: "<nick>: You cannot vote at night."
-* vote or abstain for non-living player: "<nick>: You are not a living player."
+* vote or abstain at night: "You cannot vote at night."
+* vote or abstain coming from a non-living player: "You are not a living player."
+* vote or abstain against a non-living player: "The <nick> you've specified is not a living player."
 * Game command sent while no game is in progress: "There's no game going on right now."
 * Commands sent by users who are not players in the game: "You are not in the game"
 * Commands with missing/invalid arguments: "Invalid command format."
-* Invalid ability targets: Either "The player is not a living player" or "You cannot use an ability on yourself"
+* Invalid ability targets: Either "<nick> is not a living player" or "You cannot use an ability on yourself"
 * For error message of public commands, prepend the message with "<nick>: "
 * For `done` being used at day: "The done command can only be used at night."
 
@@ -89,7 +96,7 @@ The following messages are sent to the public channel:
 
 introduction-message takes the following format: "<intro-message-prefix>"
 
-intro-message-prefix is one of the followings chosenn at random:
+intro-message-prefix is one of the followings chosen at random:
 
 * TAIHEN!! The loli village wakes up one morning to a horrible surprise: <intro-name> <murder-message>. <work-of-yandere>
 * All the little lolis go to school one day and notice that <intro-name> seems to be missing. After school, you go to <his/her> house to check on <him/her>, and find that <intro-name> <murder-message>. <work-of-yandere>
@@ -122,13 +129,13 @@ Here's the format of ability-notice: "To use your <ability-name> ability, run /n
 
 # End of Game
 
-The game ends either when all evil players had been eliminated, or when the number of evil players is greater than or equal to the non-evil players, or when the terminate command is used. This condition can happen any time at any time during the day, or at the end of the night.
+The game ends either when all evil players had been eliminated, or when the number of evil players is greater than or equal to the non-evil players, or when the terminate command is used. This condition can happen at any time during the day, or at the end of the night.
 
 When the game's ended, it shows one of the following messages:
 
 * Good or neutral wins: "Congratulations! The last yandere has been defeated!"
 * Evil wins: "Game over! The yandere wins!"
-* Terminated: "Game over! The game had been forcefully terminated!"
+* Terminated: "Game over! The game has been forcefully terminated!"
 
 Finally it shows the role of all of the players (regardless if dead or not) in the following format:
 
@@ -170,6 +177,8 @@ murder-message is one of the following chosen at random:
 
 weapon is one of the followings chosen at random: a crowbar, an axe, a sword, dynamite, a wrench, a fork, a giant plushie, dihydrogen monoxide, a machine gun, a cheese grater, a rolling pin, a frying pan, a staple gun, a sledgehammer, a major papercut, a pineapple, a box of gummy worms, a giant snake, Excalibolg, a pretzel, a death note, a mecha, a bowling ball, AIDS, a tentacle monster, a tennis racket, an exploding pen, a cannon, laser beams, a hot glue gun, a frisby, a mutant bee sting, a shark, a yo-yo, ESP, a yak, a box of starving, crazed weasels, a shuriken, a banana, a thermal detonator, a falling house, a Masamune, a mouse trap, a walrus with a top hat, fire, lolicide, cancer, a hybrid vehicle, lolipops, poison cake, a sugar overdose, a Vulcan nerve pinch, a rift in space-time, the power of the void, a rock, a chicken gun, the force, a large hadron collider, a silver bullet, a carrier swarm
 
+(Remarks: The typo Excalibolg is intentional. It's a reference to a weapon in an anime.)
+
 # Day phase
 
 At the beginning of the day, it shows the list of current players in the game.
@@ -183,7 +192,7 @@ Except for the start of the game, one of the following message would also be sho
 	* Also show the death messages. If multiple players had been killed, show multiple death messages
 
 During the day, all players would discuss and vote to lynch one of the living players. At first, all players are voting for "undecided". The player can choose to either vote for a living player or vote to abstain.
-At the end of the day, if 50% or more of the living players have voted a certain player, that player would be lynched. If it's a tie, no one would be lynched. One of these following messages would be shown:
+At the end of the day, if 50% or more of the living players have voted a certain player, that player would be lynched. If it's a tie, no one would be lynched. One of the following messages would be shown:
 
 * No one got lynched "No one was lynched."
 * Someone evil got lynched "You lynch <nick>, and it turns out <nick> was a yandere!"
@@ -191,7 +200,7 @@ At the end of the day, if 50% or more of the living players have voted a certain
 
 If a day kill happened, a death message would be shown immediately and whoever had voted for the killed player would become voting for "undecided".
 
-Roles with day abilities can also use them and the ability has immediate effect. The day ends after all players had voted. The timeout of the phase is 15 minutes.
+Roles with day abilities can also use them and the ability has immediate effect. The day ends after all living players had voted. The timeout of the phase is 15 minutes.
 
 # Night phase
 
@@ -217,13 +226,17 @@ Most of the roles would report accurate role information upon being spied. Howev
 
 chocolate yandere, vanilla yandere and strawberry yandere aren't a playable role. If spying reveals a player as such, the spy knows that the player must be of good alignment.
 
-Upon the role get assigned, the spy-role would also be assigned to the player at the same time. That'd be the role that the spy would see. Upon upgrade of the role, the spy-role would be rerolled.
+When a role is assigned, the player's spy-role is assigned at the same time. That'd be the role that the spy would see. Upon upgrade of the role, the spy-role would be rerolled.
 
-For day spying ability, the result is reported immediately. For night spying, the result is reported at the end of the night if the player survives the night. Here's the reported message via /notice: "<nick> is a <role>"
+For day spying ability, the result is reported immediately. For night spying, the result is reported at the end of the night if the player using the ability survives the night. Here's the reported message via /notice: "<nick> is a <role>"
 
 # Snooping
 
-The result is reported at the end of the night if the player survives the night. Here's the reported message via /notice: "<nick> <is/is not> evil."
+The result is reported at the end of the night if the player using the ability survives the night. Here's the reported message via /notice: "<nick> <is/is not> evil."
+
+# Stalking
+
+The result is reported at the end of the night if the player using the ability survives the night. Here's the reported message via /notice: "<nick> had visited <nick2> last night" or "<nick> did not visit anyone."
 
 # Night Kill Failure
 
@@ -231,10 +244,10 @@ In case of failure of night kill (guard or hide used), no feedback message would
 
 # Revealing
 
-For roles with reveal ability, upon used, the bot would say "<nick> is revealed as <role>!"
+For roles with reveal ability, when used, the bot would say "<nick> is revealed as <role>!". If the role has a "+" on it, the "+" would be shown as a part of the role.
 
 The evil roles with reveal ability are revealed as good roles as shown in `reveal_special.tab`. If the role with reveal ability hasn't been mentioned in `reveal_special.tab`, it'd be revealed as the actual role.
 
 # Player leaving mid-game
 
-For simplicity, no special handling is required in case the player leaves mid-game.
+For simplicity, it's assumed that no player would leave mid-game.
