@@ -1,0 +1,12 @@
+ABILITY	TYPE	COMMAND	DESCRIPTION
+hide	active	hide	Can hide at night. If someone attempts to kill the player at night, the player won't be die
+guard	active	guard <nick>	Can guard at night. If someone is being guarded, the player won't die even if someone's attempting to kill him. If an evil role is guarded, whoever guarding the evil role will die (unless the evil role has guard-safe ability)
+night kill	active	kill <nick>	Can kill at night
+day kill	active	kill <nick>	Can kill at day
+night spy	active	spy <nick>	Can check someone's role at night
+day spy	active	spy <nick>	Same as above except that the ability can be used at day
+reveal	active	reveal	Can reveal at day. Upon this ability is used, the game bot would announce the player's role by saying "<nick> has revealed. He's a <role name>". However, the announced role isn't always accurate because evil role won't be revealed as the actual role as shown in `reveal_special.tab`. Upgraded top level role will also gain this ability.
+stalk	active	stalk <nick>	Can check where certain player went to at night
+snoop	active	snoop <nick>	Can check if the player's alignment
+upgrade	active	upgrade <nick>	Can upgrade a player at day
+guard-safe	passive	-	For evil role, if the player is guarded, it won't kill whoever guarding it

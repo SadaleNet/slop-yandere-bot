@@ -1,0 +1,37 @@
+ALIGNMENT	ABILITY	USAGE	ROLE
+good	hide	once	tokokyohi
+good	hide	multiple	hikikomori
+good	guard	once	nurse
+good	guard	multiple	guardian
+good	night kill	once	warrior
+good	night kill	multiple	shogun
+good	day kill	once	ronin
+good	day kill	multiple	samurai
+good	night spy	once	esper
+good	night spy	multiple	spy
+good	day spy	multiple	day spy
+good	reveal	multiple	idol
+good	stalk	once	witness
+good	stalk	multiple	stalker
+good	snoop	once	snoop
+good	snoop	multiple	detective
+good	upgrade	once	sensei
+good	upgrade	multiple	shisho
+evil	guard-safe	passive	trap
+evil	guard-safe	passive	yandere doppelganger
+evil	day kill	once	yandere ronin
+evil	day spy	once	psychic yandere
+evil	day spy	once	cloaked psychic yandere
+evil	day spy	multiple	yandere spy
+evil	upgrade	once	yandere senpai
+evil	night kill	multiple	yandere 
+evil	night kill	multiple	yandere doppelganger
+evil	night kill	multiple	yandere ronin
+evil	night kill	multiple	psychic yandere
+evil	night kill	multiple	cloaked psychic yandere
+evil	night kill	multiple	yandere spy
+evil	night kill	multiple	yandere senpai
+neutral	hide	multiple	myth
+neutral	day spy	multiple	psychic idiot
+neutral	upgrade	multiple	idiot savant
+neutral	day kill	multiple	null carrier

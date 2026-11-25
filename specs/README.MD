@@ -1,0 +1,188 @@
+# Introduction
+
+This is an IRC game bot project called "Yandere". It's a multiplayer game similar to werewolf.
+
+The game is divided into two phases, DAY and NIGHT.
+
+There're three kind of role alignments, good, evil and neutral.
+Most players are of good alignment.
+A few of the players are of evil alignment.
+
+For the good players, their objective is to eliminate all evil players.
+For the evil players, their objective is to eliminate all good players.
+For the neutral players, they have no stakes and they win regardless which side wins.
+
+During the day, all players would discuss and vote to lynch one of the players.
+
+During the night, each of the yandere kill a. Roles with night abilities can also use them and the ability is executed at the end of the night. If all roles with night ability had performed their action, the night ends. The timeout of the phase is 5 minutes.
+
+The game always start with day phase.
+
+# Configuration
+
+The following configurations are available:
+
+* server: The IRC server to join
+* channel: The IRC channel to join
+* nick: The username of the bot
+* password: The password of the bot for logging in with NickServ. Optional.
+* command-prefix: A single-character prefix used for detecting command in public channel
+
+# Commands
+
+There are two kind of commands. Public commands and private commands.
+For public commands, it's used in the public channel. the command is only taken if the command-prefix is specified.
+For private commands, it's used with /notice.
+
+## Command list:
+
+Public commands:
+
+* nicks: Highlight all users in the channel except the bot itself, to tell the users that a game is starting
+* start: Start the Yandere game. Allows 60 seconds for players to join. If there isn't enough players, it'll wait for another 60 seconds
+* join: Alias of start
+* y: Alias of start
+* hurry: If 50% or more of the users had run this command during the phase, the phase would end in 1 minutes. If it happens during the day, the message "People are getting impatient! You all have 1 minute to cast your vote before the day ends. We're still waiting on <list of users who haven't voted>" would be sent to the public channel. If it happens during the night, the message "" would be sent to the public channel, and for the roles that has unspent ability for the night the bot would send "I need a decision from you." along with usage information of the role via /notice.
+* vote <nick>: vote the username. Upon the user had casted their vote, this message would be shown: "<nick> has voted for <nick2>. <stats of the vote against each player, abstain and undecided>"
+* abstain: The user chose to abstain from voting. This message would be shown: "<nick> had voted to abstain. <stats of the vote against each player, abstain and undecided>"
+* terminate: Force-stopping the Yandere game
+
+Private commands:
+
+* All commands related to ability are private. See `ability_description.tab` for the commands
+* Upon the ability is available for use, the player would be notified via /notice with the instruction of usage of the ability, including the command for using it and its effect.
+* If the user had attempted to perform an ability that he couldn't do, he'd be informed of the reason (e.g. his role doesn't have such an ability, his ability had been consumed and cannot be used anymore, his ability has been used for the day and cannot be used until the next day)
+* abstain: Can be used for choosing not to perform any action at night so that the bot would not wait for the night action.
+
+# Roles and Abilities
+
+* The list of roles and their alignment is available in `roles.tab`
+* Their list of abilities is available in `role_ability_list.tab`
+* The description and usage of each ability is available in `ability_description.tab`
+
+# Roles assignment
+
+There's always exactly one evil player getting assigned.
+
+# Start of Game
+
+Upon the game starts, each user would be informed of its role, its ability and their usage.
+
+The following messages are sent to the public channel:
+
+* <introduction-message>
+* "This game has <n> yandere(s). It's your job to determine the yanderes."
+* "This game starts at DAY. Discuss."
+* Shows the list of current players in the game
+
+introduction-message takes the following format: "<intro-message-prefix>"
+
+intro-message-prefix is one of the followings:
+
+* TAIHEN!! The loli village wakes up one morning to a horrible surprise: <murder-message>. <work-of-yandere>
+* All the little lolis go to school one day and notice that <intro-name> seems to be missing. After school, you go to <his/her> house to check on <him/her>, and find that <murder-message>. <work-of-yandere>
+* At 3:15 in the morning, the neighborhood lolis wake up to a scream. It sounds like <intro-name>! You all run to <intro-name>'s room and find that <murder-message>. <work-of-yandere>
+* Today is <intro-name>'s birthday! And <intro-name>'s having ichigo cake! All the townslolis eagerly come to <his/her> house, but they're met with a surprise: <murder-message>. <work-of-yandere>
+* <intro-name> is a quiet, moe loli. But <intro-name>'s especially quiet today, because <murder-message>. <work-of-yandere>
+* It's Christmas morning! <intro-name>'s into the living room and sees a great big present with their name on it. Full of excitement, <he/she> rips open the box and finds some sort of weird alarm clock attached to several red sticks. It proceeds to explode. <work-of-yandere>
+* <intro-name> is riding merrily on the bus on the way to school. Little does <he/she> know it's rigged with hundreds of explosives. The bus explodes in a mighty inferno, and <intro-name>'s bits go flying everywhere. <work-of-yandere>
+* All in <his/her> life, <intro-name> had been plagued by an illness that confined <intro-name> to their room. But today, <intro-name> decided to fulfill the dream: to risk it and go to school like all the other lolis. But <intro-name>'s lunch was poisoned and <he/she> died. <work-of-yandere>
+* Everybody loves <intro-name>, except for whoever set <him/her> on fire last night. Now <intro-name> is charcoal. <work-of-yandere>
+* <intro-name> is baking cookies! Everyone comes over to <his/her> house to taste the yummy treats. But where is <intro-name>? And what's that funny smell coming from the oven? Uh oh! It looks like it's <intro-name>-flavored cookies now. <work-of-yandere>
+* <intro-name> is taking a shower. <He/She> begins <his/her> daily ritual of massaging <his/her> chest, hoping to grow breasts soon so <he/she> can finally confess to that special someone. But then <he/she> screams as the water temperature dramatically rises and quickly burns off all <his/her> flesh, leaving behind a loli skeleton. <work-of-yandere>
+* <intro-name> has always been small, but <he/she> used to be taller than 1cm. At this new size, <he/she> was easily swallowed by the pet kitten <he/she> got for <his/her> birthday last week. What caused <him/she> to shrink anyway? <work-of-yandere>
+* <intro-name> opens <his/her> shoe locker and finds a love letter! <he/she>'d never received a love letter before! It says <his/her> secret admirer will be waiting on the school rooftop. At the end of the day, <he/she> eagerly rushes to the roof, where <he/she> receives an axe to the face. <work-of-yandere>
+
+intro-name is one of the followings: Shin-chan, Hanako-chan, Taro-kun (Remarks: Shin and Hanako are female, Taro is male)
+
+work-of-yandere is one of the followings:
+
+* This looks like the work of a Yandere!
+* There's only one explanation: there is a Yandere among us!
+* This person seems to have been the victim of a Yandere!
+
+In addition, the game also send a /notice to each of the players for telling them their role, the role's feature and the usage of the abilities if any.
+
+# End of Game
+
+The game ends either when all evil players had been eliminated, or when the number of evil players is greater than or equal to the non-evil players, or when the terminate command is used.
+
+When the game's ended, it show one of the following messages:
+
+* Congratulations! The last yandere has been defeated!
+* Game over! The yandere wins!
+
+Finally it shows the role of each of the players in the game.
+
+# Role Assignment
+
+The minimum amount of players of the game required is 4.
+
+At the beginning of the game, the roles are assigned by the following method:
+
+* There's only one evil role. One of the evil roles is randomly with even chance
+* For games with 5 or more players, there's 50% of chance to have one neutral role. The chance of which neutral role being chosen is random with even chance
+* For the remaining players, they're of good roles. They'd be assigned random roles but the bot would count a score of "total ability points". The point is +1 for each good player having an one-time-use ability, and +2 for each good player having a multiple use ability. The total ability points of the good players must be between <number of players>*0.5 and <number of players>.
+
+# Kill message
+
+Here's the kill message's format: "<nick>, who <is/is not> a yandere, <murder-message>."
+
+murder-message is one of the following:
+
+* has been brutally murdered by <weapon>
+* is dead, killed by <weapon>
+* was taken out by <weapon>
+* has been killed by <weapon>
+* has been murdered by <weapon>
+* is lying on the floor, murdered by <weapon>
+* has been savagely killed by <weapon>
+* was assassinated with <weapon>
+* was eliminated by <weapon>
+* was knocked off with <weapon>
+* has been slain by <weapon>
+* was wasted by <weapon>
+* was done in by <weapon>
+
+weapon is one of the followings: a crowbar, an axe, a sword, dynamite, a wrench, a fork, a giant plushie, dihydrogen monoxide, a machine gun, a cheese grater, a rolling pin, a frying pan, a staple gun, a sledgehammer, a major papercut, a pineapple, a box of gummy worms, a giant snake, excalibolg, a pretzel, a death note, a mecha, a bowling ball, AIDS, a tentacle monster, a tennis racket, an exploding pen, a cannon, laser beams, a hot glue gun, a frisby, a mutant bee sting, a shark, a yo-yo, ESP, a yak, a box of starving,  crazed weasels, a shuriken, a banana, a thermal detonator, a falling house, a Masamune, a mouse trap, a walrus with a top hat, fire, lolicide, cancer, a hybrid vehicle, lolipops, poison cake, a sugar overdose, a Vulcan nerve pinch, a rift in space-time, the power of the void, a rock, a chicken gun, the force, a large hadron collider, a silver bullet, a carrier swarm, 
+
+# Day phase
+
+At the beginning of the day, it shows the list of current players in the game.
+
+Except for the start of the game, one of the following message would also be shown:
+
+* No one's dead:
+	* "The dawn comes, and it seems everyone survived the night."
+* Someone's dead:
+	* "Morning comes with the stench of death."
+	* Also show the kill messages. If multiple users had been killed, show multiple kill messages
+
+During the day, all players would discuss and vote to lynch one of the players.
+At the end of the day, if 50% or more of the players have voted a certain player, that player would be lynched. One of these two message would be shown: "You lynch <nick>, and it turns out kitties was a yandere!", "You lynch <nick>, and it turns out <nick> was NOT a yandere!"
+
+Roles with day abilities can also use them and the ability has immediate effect. The day ends after all players had voted. The timeout of the phase is 15 minutes.
+
+# Night phase
+
+At the beginning of the night, it shows the list of current players in the game.
+
+It also shows the following message: "Night time falls. If you have a night role, send this bot your action or abstain via /notice"
+
+# Upgrading
+
+See `upgrade.tab` for the upgrade mapping. If there're multiple choices, the choice would be random.
+
+Upon upgrade, the bot would announce that the player had been upgraded in the public channel. The ability and usage of the role would be sent to the user via /notice. If the upgraded player has an ability usable at day, it can be used immediately.
+
+If the upgrade had got rid of all evil roles (e.g. the only trap in the game upgraded into baka ranger), the game ends.
+
+Some roles are top-level as specified in `roles.tab`. Upgrading a top level role would grant the role on "reveal" ability (that can be used once only) and the role would become <role_name>+. The upgraded top level role cannot be further upgraded.
+
+# Spying
+
+Most of the roles would report accurate role information upon being spied. However, there're some exceptions. See `spying_special.tab` for a full listing.
+
+chocolate yandere, vanilla yandere and strawberry yandere aren't a playable role. If spying reveals a player as such, the spy knows that the player must be of good alignment.
+
+Upon the role get assigned, the spy-role would also be assigned to the player at the same time. That'd be the role that the spy would see. Upon upgrade of the role, the spy-role would be rerolled.
