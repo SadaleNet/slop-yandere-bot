@@ -32,7 +32,7 @@ They're to be supplied in an INI format file. It's passed into the program as an
 
 # Game State
 
-* idle: No game's been running
+* idle: No game has been running
 * joining-window: The users can join the game but the game hasn't been started
 * in-progress: The game is in-progress.
 
@@ -47,11 +47,11 @@ For private commands, it's used with /notice.
 Public commands (command prefix required):
 
 * nicks: Highlight all users in the channel except the bot itself, to tell the users that a game is starting
-* start: Switch to joining-window state if the game is in idle state. Allows 60 seconds for players to join. If other players use the start command during the joining-window, they join the game. If there aren't enough players, it'll wait for another 60 seconds. If there still isn't enough player, announce that there isn't enough player to start the game and in that case, the game won't be started and the game state returns to idle.
+* start: Switch to joining-window state if the game is in idle state. Allows 60 seconds for players to join. If other players use the start command during the joining-window, they join the game. If there aren't enough players, it'll wait for another 60 seconds. If there still aren't enough players, announce that there aren't enough players to start the game and in that case, the game won't be started and the game state returns to idle.
 * join: Alias of start
 * y: Alias of start
 * hurry: Can only be used while the game state is in-progress. If 50% or more of the living players had run this command during the phase, the phase would end in 1 minute. If it happens during the day, the message "People are getting impatient! You all have 1 minute to cast your vote before the day ends. We're still waiting on <list of undecided players>" would be sent to the public channel. If it happens during the night, the message "People are getting impatient! The night roles have 1 minute to make their decisions before the night ends." would be sent to the public channel, and for the roles that have unspent ability for the night the bot would send "I need a decision from you." along with all of the <ability-notice> of the role via /notice.
-* vote <nick>: vote the username. When the player has casted their vote, this message would be shown: "<nick> has voted for <nick2>. <stats of the vote against each player, abstain and undecided>". The player can switch vote by re-issuing this command. The player can also vote for himself.
+* vote <nick>: vote the username. When the player has cast their vote, this message would be shown: "<nick> has voted for <nick2>. <stats of the vote against each player, abstain and undecided>". The player can change their vote by re-issuing this command. The player can also vote for himself.
 * abstain: The player chose to abstain from voting. This message would be shown: "<nick> had voted to abstain. <stats of the vote against each player, abstain and undecided>"
 * terminate: If the yandere game is in-progress, force-stops the Yandere game. Anyone can use it.
 
@@ -67,6 +67,7 @@ Private commands (command prefix not required):
 Error messages:
 
 * Private ability command sent in the wrong phase: "You cannot use your <ability> ability at <day/night>"
+* start while the game state is in-progress: "There's already an on-going game."
 * vote or abstain at night: "You cannot vote at night."
 * vote or abstain coming from a non-living player: "You are not a living player."
 * vote or abstain against a non-living player: "The <nick> you've specified is not a living player."
@@ -120,7 +121,7 @@ work-of-yandere is one of the followings chosen at random:
 * There's only one explanation: there is a Yandere among us!
 * This person seems to have been the victim of a Yandere!
 
-In addition, the game also send /notice to each of the players for telling them their role, the role's feature and the usage of the abilities if any. Here's the format:
+In addition, the game also sends /notice to each of the players for telling them their role, the role's feature and the usage of the abilities if any. Here's the format:
 
 * First /notice: "You are <role>. <MESSAGE as shown in roles.tab> <usage-information (if the player has any abilities)>"
 * Additional /notice for each non-passive ability: "<ability-notice>"
@@ -183,7 +184,7 @@ weapon is one of the followings chosen at random: a crowbar, an axe, a sword, dy
 
 At the beginning of the day, it shows the list of current players in the game.
 
-Except for the start of the game, one of the following message would also be shown:
+Except for the start of the game, one of the following messages would also be shown:
 
 * No one's dead:
 	* "The dawn comes, and it seems everyone survived the night."
@@ -224,11 +225,11 @@ Some roles are top-level as specified in `roles.tab`. Upgrading a top level role
 
 Most of the roles would report accurate role information upon being spied. However, there're some exceptions. See `spying_special.tab` for a full listing.
 
-chocolate yandere, vanilla yandere and strawberry yandere aren't a playable role. If spying reveals a player as such, the spy knows that the player must be of good alignment.
-
 When a role is assigned, the player's spy-role is assigned at the same time. That'd be the role that the spy would see. Upon upgrade of the role, the spy-role would be rerolled.
 
 For day spying ability, the result is reported immediately. For night spying, the result is reported at the end of the night if the player using the ability survives the night. Here's the reported message via /notice: "<nick> is a <role>"
+
+chocolate yandere, vanilla yandere and strawberry yandere aren't a playable role. If spying reveals a player as such, the spy knows that the player must be of good alignment. No need to explicitly mention that in the /notice message because the player would know about that by reading the documentations.
 
 # Snooping
 
@@ -250,4 +251,4 @@ The evil roles with reveal ability are revealed as good roles as shown in `revea
 
 # Player leaving mid-game
 
-For simplicity, it's assumed that no player would leave mid-game.
+For simplicity, the bot can assume that no player would ever leave mid-game. In case the player actually leave, the bot can still assume that the player is still in the game.
