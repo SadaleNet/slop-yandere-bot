@@ -175,6 +175,9 @@ nick = YandereBot
         self.assertEqual(len(nicks_replies), 1)
         self.assertIn("@bob", nicks_replies[0])
         self.assertIn("!start", nicks_replies[0])
+        # "!!nicks" (payload "!nicks") is an unknown command
+        self.assertIn("PRIVMSG #chan :alice: Unknown command. Use !help.",
+                      client.sent)
 
     def test_private_notice_routing(self):
         # Start a real 4-player game (short join window), then check that
@@ -216,10 +219,13 @@ nick = YandereBot
         self.assertIn("NOTICE erin :You are not in the game", notices)
         self.assertIn("NOTICE bob :There's no game going on right now.",
                       notices)
-        # no responses for the private "vote" or the unknown word
-        for s in notices:
-            self.assertNotIn("vote", s)
-            self.assertNotIn("foobar", s)
+        # private "vote" gets the public-channel hint, the unknown word
+        # gets the unknown-command notice
+        self.assertIn("NOTICE alice :Voting is only available in the public "
+                      "channel: use !vote <nick> or !abstain.", notices)
+        self.assertIn("NOTICE alice :Unknown command. Send 'help' to see "
+                      "the private commands.", notices)
+        self.assertNotIn("foobar", " ".join(notices))
         # the 4 players got their role notices
         role_notices = [s for s in notices
                         if ":You are " in s and "not in the game" not in s]

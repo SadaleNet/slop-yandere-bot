@@ -150,6 +150,23 @@ ROLE_ABILITIES = {
     "null carrier": [("day kill", "multiple")],
 }
 
+# Pools for the 50%-no-ability role assignment bias (good/neutral only).
+GOOD_ROLES_NO_ABILITY = [r for r in GOOD_ROLES if not ROLE_ABILITIES[r]]
+GOOD_ROLES_WITH_ABILITY = [r for r in GOOD_ROLES if ROLE_ABILITIES[r]]
+NEUTRAL_ROLES_NO_ABILITY = [r for r in NEUTRAL_ROLES if not ROLE_ABILITIES[r]]
+NEUTRAL_ROLES_WITH_ABILITY = [r for r in NEUTRAL_ROLES if ROLE_ABILITIES[r]]
+
+
+def evil_role_candidates(total_players):
+    """Evil roles assignable to a game with `total_players` players.
+
+    Evil roles with a day kill (yandere ronin) are only assigned in games
+    with 5 or more players."""
+    if total_players >= 5:
+        return list(EVIL_ROLES)
+    return [r for r in EVIL_ROLES
+            if "day kill" not in dict(ROLE_ABILITIES[r])]
+
 
 def role_base(role):
     """Strip the trailing '+' from an upgraded top-level role name."""

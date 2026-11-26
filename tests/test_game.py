@@ -313,6 +313,63 @@ class TestRoleAssignment(unittest.TestCase):
         self.assertGreater(with_neutral, 50)
         self.assertLess(with_neutral, total - 50)
 
+    def test_evil_role_candidates(self):
+        self.assertNotIn("yandere ronin", data.evil_role_candidates(4))
+        self.assertIn("yandere ronin", data.evil_role_candidates(5))
+        self.assertEqual(len(data.evil_role_candidates(5)), len(data.EVIL_ROLES))
+        self.assertEqual(len(data.evil_role_candidates(10)), len(data.EVIL_ROLES))
+
+    def test_no_day_kill_evil_below_five_players(self):
+        for seed in range(100):
+            g, m, t = make_game(seed=seed)
+            begin_real_game(g, m, t, NICKS[:4])
+            evil = [p.role for p in g.players
+                    if p.alignment == data.ALIGNMENT_EVIL]
+            self.assertNotIn("yandere ronin", evil, seed)
+
+    def test_day_kill_evil_possible_with_five_players(self):
+        found = False
+        for seed in range(400):
+            g, m, t = make_game(seed=seed)
+            begin_real_game(g, m, t, NICKS[:5])
+            if any(p.role == "yandere ronin" for p in g.players):
+                found = True
+                break
+        self.assertTrue(found)
+
+    def test_no_ability_pools(self):
+        self.assertEqual(sorted(data.GOOD_ROLES_NO_ABILITY),
+                         ["civilian", "janitor", "tsundere"])
+        self.assertEqual(data.NEUTRAL_ROLES_NO_ABILITY, ["baka ranger"])
+        for r in data.GOOD_ROLES:
+            self.assertEqual(bool(data.ROLE_ABILITIES[r]),
+                             r in data.GOOD_ROLES_WITH_ABILITY)
+        for r in data.NEUTRAL_ROLES:
+            self.assertEqual(bool(data.ROLE_ABILITIES[r]),
+                             r in data.NEUTRAL_ROLES_WITH_ABILITY)
+
+    def test_pick_biased_role(self):
+        g, m, t = make_game()
+
+        class Coin:
+            def __init__(self, v):
+                self.v = v
+
+            def random(self):
+                return self.v
+
+            def choice(self, seq):
+                return seq[0]
+
+        g.rng = Coin(0.25)
+        self.assertIn(g.pick_biased_role(data.GOOD_ROLES_NO_ABILITY,
+                                         data.GOOD_ROLES_WITH_ABILITY),
+                      data.GOOD_ROLES_NO_ABILITY)
+        g.rng = Coin(0.75)
+        self.assertIn(g.pick_biased_role(data.GOOD_ROLES_NO_ABILITY,
+                                         data.GOOD_ROLES_WITH_ABILITY),
+                      data.GOOD_ROLES_WITH_ABILITY)
+
 
 def alignals_count(alignments, alignment):
     return sum(1 for a in alignments if a == alignment)
@@ -350,19 +407,24 @@ class TestStartFlow(unittest.TestCase):
         g, m, t = make_game(seed=7)
         nicks = begin_real_game(g, m, t, NICKS[:4])
         publics = m.publics
-        # publics[0] is the joining-window announcement; the game-start
-        # messages follow.
-        intro = publics[1]
+        # publics[0] is the joining-window announcement, then the join
+        # feedback, then the game-start messages.
+        self.assertIn(f"{nicks[1]} has joined the game! (2 players so far)",
+                      publics)
+        self.assertIn(f"{nicks[3]} has joined the game! (4 players so far)",
+                      publics)
+        intro_idx = next(i for i, p in enumerate(publics)
+                         if any(w in p for w in data.WORK_OF_YANDERE))
+        intro = publics[intro_idx]
         self.assertNotIn("<", intro)
-        self.assertTrue(any(w in intro for w in data.WORK_OF_YANDERE), intro)
         self.assertTrue(any(name in intro for name, _ in data.INTRO_NAMES), intro)
         # yandere count
-        self.assertEqual(publics[2],
+        self.assertEqual(publics[intro_idx + 1],
                          "This game has 1 yandere(s). It's your job to determine the yanderes.")
         # day start
-        self.assertEqual(publics[3], "This game starts at DAY. Discuss.")
+        self.assertEqual(publics[intro_idx + 2], "This game starts at DAY. Discuss.")
         # player list
-        self.assertEqual(publics[4], "Current players: " + ", ".join(nicks))
+        self.assertEqual(publics[intro_idx + 3], "Current players: " + ", ".join(nicks))
         # per-player notices
         for p in g.players:
             self.assertTrue(m.has_notice(p.nick, f"You are {p.role}. "), p.nick)
@@ -374,6 +436,32 @@ class TestStartFlow(unittest.TestCase):
                 expected = (f"To use your {name} ability, run /notice "
                             f"YandereBot {data.ABILITIES[name]['command']}")
                 self.assertTrue(m.has_notice(p.nick, expected), (p.nick, name))
+
+    def test_start_join_feedback(self):
+        g, m, t = make_game()
+        g.on_public_command(NICKS[0], "start")
+        g.on_public_command(NICKS[1], "join")
+        self.assertEqual(m.last_public(),
+                         f"{NICKS[1]} has joined the game! (2 players so far)")
+        g.on_public_command(NICKS[1], "join")
+        self.assertEqual(m.last_public(),
+                         f"{NICKS[1]}: You have already joined the game.")
+        g.on_public_command(NICKS[2], "y")
+        self.assertEqual(m.last_public(),
+                         f"{NICKS[2]} has joined the game! (3 players so far)")
+
+    def test_help_public(self):
+        g, m, t = make_game()
+        g.on_public_command(NICKS[0], "help")
+        self.assertEqual(m.last_public(),
+                         "Public commands: !nicks, !start, !join, !y, "
+                         "!vote <nick>, !abstain, !hurry, !terminate, !help")
+
+    def test_unknown_public_command(self):
+        g, m, t = make_game()
+        g.on_public_command(NICKS[0], "dance")
+        self.assertEqual(m.last_public(),
+                         f"{NICKS[0]}: Unknown command. Use !help.")
 
     def test_nicks_command(self):
         g, m, t = make_game()
@@ -534,10 +622,15 @@ class TestNight(unittest.TestCase):
         self.assertEqual(g.phase, game.DAY)
         self.assertTrue(m.has_public("The dawn comes, and it seems everyone survived the night."))
         self.assertFalse(g.find_player(C).alive is False)
-        # no feedback about the failed kill
+        # no feedback about the failed kill: the guardian is not told the
+        # kill was blocked (only that their own action was queued), and
+        # the victim is not told that anyone attempted to kill them.
         self.assertFalse(m.has_notice(B, "fail"))
-        self.assertFalse(any("guard" in msg for _, msg in m.notices
-                             if _.lower() == B.lower() and "To use" not in msg))
+        self.assertFalse(any("blocked" in msg or "failed" in msg
+                             or "protected" in msg or "survived" in msg
+                             for _, msg in m.notices
+                             if _.lower() == B.lower()))
+        self.assertFalse(m.has_notice(C, ""))
 
     def test_guard_on_evil_kills_guarder(self):
         roles = ["yandere", "guardian", "civilian", "civilian", "civilian"]
@@ -725,6 +818,81 @@ class TestNight(unittest.TestCase):
         begin_game(g2, m2, t2, ["yandere", "civilian", "civilian", "civilian"])
         note(g2, "Zed", "done")
         self.assertEqual(m2.notices[-1][1], "You are not in the game")
+
+    def test_done_confirmation(self):
+        g, m, t = make_game(seed=17)
+        n = begin_game(g, m, t, ["yandere", "civilian", "civilian", "civilian"])
+        no_lynch_day4(g, n)
+        note(g, n[1], "done")
+        self.assertEqual(m.last_notice_text(),
+                         "Understood, you will do nothing else this night.")
+
+    def test_night_ability_confirmation(self):
+        g, m, t = make_game(seed=18)
+        n = begin_game(g, m, t, ["yandere", "guardian", "civilian", "civilian"])
+        no_lynch_day4(g, n)
+        note(g, n[0], f"kill {n[2]}")
+        self.assertEqual(m.last_notice_text(),
+                         f"Your night kill on {n[2]} will be executed "
+                         f"at the end of the night.")
+        note(g, n[1], f"guard {n[3]}")
+        self.assertEqual(m.last_notice_text(),
+                         f"Your guard on {n[3]} will be executed "
+                         f"at the end of the night.")
+        # night has now ended (both acted); the kill went through (Carol
+        # was not guarded)
+        self.assertEqual(g.phase, game.DAY)
+        self.assertFalse(g.find_player(n[2]).alive)
+
+    def test_hide_confirmation(self):
+        g, m, t = make_game(seed=19)
+        n = begin_game(g, m, t, ["yandere", "hikikomori", "civilian", "civilian"])
+        no_lynch_day4(g, n)
+        note(g, n[1], "hide")
+        self.assertEqual(m.last_notice_text(),
+                         "You will be hidden from night killers this night.")
+        note(g, n[0], f"kill {n[1]}")
+        # the hidden player survives the night
+        self.assertEqual(g.phase, game.DAY)
+        self.assertTrue(g.find_player(n[1]).alive)
+
+    def test_help_private(self):
+        g, m, t = make_game()
+        note(g, NICKS[0], "help")
+        self.assertEqual(m.last_notice_text(),
+                         "Private commands: done, kill <nick>, spy <nick>, "
+                         "guard <nick>, hide, stalk <nick>, snoop <nick>, "
+                         "upgrade <nick>, reveal, help")
+
+    def test_private_vote_hint(self):
+        g, m, t = make_game()
+        n = begin_game(g, m, t, ["yandere", "civilian", "civilian", "civilian"])
+        note(g, n[0], "vote Bob")
+        self.assertEqual(m.last_notice_text(),
+                         "Voting is only available in the public channel: "
+                         "use !vote <nick> or !abstain.")
+        note(g, n[0], "abstain")
+        self.assertEqual(m.last_notice_text(),
+                         "Voting is only available in the public channel: "
+                         "use !vote <nick> or !abstain.")
+        # before a game is in progress: the stock no-game error
+        g2, m2, t2 = make_game()
+        g2.on_public_command(NICKS[0], "start")
+        note(g2, NICKS[0], "vote Bob")
+        self.assertEqual(m2.last_notice_text(),
+                         "There's no game going on right now.")
+
+    def test_unknown_private_command(self):
+        g, m, t = make_game()
+        n = begin_game(g, m, t, ["yandere", "civilian", "civilian", "civilian"])
+        note(g, n[0], "kil Bob")
+        self.assertEqual(m.last_notice_text(),
+                         "Unknown command. Send 'help' to see the private "
+                         "commands.")
+        g2, m2, t2 = make_game()
+        note(g2, NICKS[0], "foobar")
+        self.assertEqual(m2.last_notice_text(),
+                         "There's no game going on right now.")
 
     def test_night_timeout(self):
         g, m, t = self.g, self.m, self.t
@@ -1100,6 +1268,30 @@ class TestHurry(unittest.TestCase):
         begin_game(g2, m2, t2, ["yandere", "civilian", "civilian", "civilian"])
         g2.on_public_command("Zed", "hurry")
         self.assertEqual(m2.last_public(), "Zed: You are not in the game")
+
+    def test_hurry_acknowledgements(self):
+        g, m, t = make_game(seed=41)
+        n = begin_game(g, m, t, ["yandere", "civilian", "civilian", "civilian"])
+        A, B, C, D = n
+        g.on_public_command(A, "hurry")  # 1/4 < 50%: acknowledgement
+        self.assertEqual(m.last_public(),
+                         f"{A} has hurried. (1 more living player needs to "
+                         f"hurry to end the phase in 1 minute.)")
+        g.on_public_command(A, "hurry")  # same player again
+        self.assertEqual(m.last_public(), f"{A}: You have already hurried.")
+        g.on_public_command(B, "hurry")  # 2/4 = 50%: trigger
+        self.assertTrue(m.last_public().startswith("People are getting impatient!"))
+        g.on_public_command(C, "hurry")  # after the trigger
+        self.assertEqual(m.last_public(), f"{C}: You have already hurried.")
+
+    def test_hurry_acknowledgement_plural(self):
+        g, m, t = make_game(seed=45)
+        n = begin_game(g, m, t, ["yandere", "civilian", "civilian",
+                                 "civilian", "civilian"])  # 5 players
+        g.on_public_command(n[0], "hurry")  # 1/5: need 3 more
+        self.assertEqual(m.last_public(),
+                         f"{n[0]} has hurried. (2 more living players need "
+                         f"to hurry to end the phase in 1 minute.)")
 
 
 # ---------------------------------------------------------------------------

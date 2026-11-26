@@ -47,13 +47,14 @@ For private commands, it's used with /notice.
 Public commands (command prefix required):
 
 * nicks: Highlight all users in the channel except the bot itself, to tell the users that a game is starting
-* start: Switch to joining-window state if the game is in idle state. Allows 60 seconds for players to join. If other players use the start command during the joining-window, they join the game. If there aren't enough players, it'll wait for another 60 seconds. If there still aren't enough players, announce that there aren't enough players to start the game and in that case, the game won't be started and the game state returns to idle.
+* start: Switch to joining-window state if the game is in idle state. Allows 60 seconds for players to join. If other players use the start command during the joining-window, they join the game. If there aren't enough players, it'll wait for another 60 seconds. If there still aren't enough players, announce that there aren't enough players to start the game and in that case, the game won't be started and the game state returns to idle. When a player joins the game during the joining-window, the message "<nick> has joined the game! (<number of players> players so far)" would be sent to the public channel. If the player has already joined the game, the message "You have already joined the game." would be shown.
 * join: Alias of start
 * y: Alias of start
-* hurry: Can only be used while the game state is in-progress. If 50% or more of the living players had run this command during the phase, the phase would end in 1 minute. If it happens during the day, the message "People are getting impatient! You all have 1 minute to cast your vote before the day ends. We're still waiting on <list of undecided players>" would be sent to the public channel. If it happens during the night, the message "People are getting impatient! The night roles have 1 minute to make their decisions before the night ends." would be sent to the public channel, and for the roles that have unspent ability for the night the bot would send "I need a decision from you." along with all of the <ability-notice> of the role via /notice.
+* hurry: Can only be used while the game state is in-progress. If 50% or more of the living players had run this command during the phase, the phase would end in 1 minute. If it happens during the day, the message "People are getting impatient! You all have 1 minute to cast your vote before the day ends. We're still waiting on <list of undecided players>" would be sent to the public channel. If it happens during the night, the message "People are getting impatient! The night roles have 1 minute to make their decisions before the night ends." would be sent to the public channel, and for the roles that have unspent ability for the night the bot would send "I need a decision from you." along with all of the <ability-notice> of the role via /notice. If the threshold of 50% has not been reached, the message "<nick> has hurried. (<number> more living players need to hurry to end the phase in 1 minute.)" would be sent to the public channel (using "player" instead of "players" when <number> is 1). If the player has already hurried, or the 1-minute countdown has already started, the message "You have already hurried." would be shown.
 * vote <nick>: vote the username. When the player has cast their vote, this message would be shown: "<nick> has voted for <nick2>. <stats of the vote against each player, abstain and undecided>". The player can change their vote by re-issuing this command. The player can also vote for himself.
 * abstain: The player chose to abstain from voting. This message would be shown: "<nick> had voted to abstain. <stats of the vote against each player, abstain and undecided>"
 * terminate: If the yandere game is in-progress, force-stops the Yandere game. Anyone can use it.
+* help: List the available public commands (command names only, no descriptions).
 
 The format of "stats of the vote against each player, abstain and undecided" is as follows: "AliceX: 1, bobby_69: 2, Abstain: 3, Undecided: 1"
 
@@ -62,7 +63,10 @@ Private commands (command prefix not required):
 * All commands related to ability are private. See `ability_description.tab` for the commands
 * At the beginning of a phase in which an ability is available for use, or upon upgrade to a role with an unspent ability, the player is notified via /notice with the instruction of usage of the ability, including the command for using it and its effect.
 * If the player had attempted to perform an ability that he couldn't do, he'd be informed of the reason (e.g. his role doesn't have such an ability, his ability had been consumed and cannot be used anymore, his ability has been used for the day and cannot be used until the next day)
-* done: Can be used for choosing not to perform any further action at night so that the bot would not wait for the night action.
+* done: Can be used for choosing not to perform any further action at night so that the bot would not wait for the night action. Upon a successful done, the bot would reply "Understood, you will do nothing else this night."
+* help: List the available private commands (command names only, no descriptions).
+* vote or abstain: These commands are public only. If sent via /notice, the bot would reply "Voting is only available in the public channel: use <command-prefix>vote <nick> or <command-prefix>abstain."
+* Unknown command: The bot would reply "Unknown command. Send 'help' to see the private commands."
 
 Error messages:
 
@@ -74,6 +78,7 @@ Error messages:
 * Game command sent while no game is in progress: "There's no game going on right now."
 * Commands sent by users who are not players in the game: "You are not in the game"
 * Commands with missing/invalid arguments: "Invalid command format."
+* Unknown public command: "Unknown command. Use <command-prefix>help."
 * Invalid ability targets: Either "<nick> is not a living player" or "You cannot use an ability on yourself"
 * For error message of public commands, prepend the message with "<nick>: "
 * For `done` being used at day: "The done command can only be used at night."
@@ -149,9 +154,9 @@ The minimum amount of players of the game required is 4.
 
 At the beginning of the game, the roles are assigned by the following method:
 
-* There's only one evil role. One of the evil roles is randomly chosen with even chance
-* For games with 5 or more players, there's 50% of chance to have one neutral role. The chance of which neutral role being chosen is random with even chance
-* For the remaining players, they're of good roles. They'd be assigned random roles but the bot would calculate a score of "total ability score". The score is +1 for each good player having an one-time-use ability or passive ability, and +2 for each good player having a multiple use ability. The total ability score of the good players must be between <number of players>*0.5 and <number of players>, inclusive. The <number of players> includes all players (good, neutral and evil). Multiple players can have the same role.
+* There's only one evil role. One of the evil roles is randomly chosen with even chance. Evil roles with a day kill (yandere ronin) would not be assigned in games with fewer than 5 players
+* For games with 5 or more players, there's 50% of chance to have one neutral role. The chance of which neutral role being chosen is random with even chance. The neutral role is chosen with 50% chance of a role with no ability, and 50% chance of a role with at least one ability
+* For the remaining players, they're of good roles. They'd be assigned random roles (each with 50% chance of a role with no ability, and 50% chance of a role with at least one ability) but the bot would calculate a score of "total ability score". The score is +1 for each good player having an one-time-use ability or passive ability, and +2 for each good player having a multiple use ability. The total ability score of the good players must be between <number of players>*0.5 and <number of players>, inclusive. The <number of players> includes all players (good, neutral and evil). Multiple players can have the same role.
 
 # Death message
 
@@ -210,6 +215,8 @@ At the beginning of the night, it shows the list of current players in the game.
 It also shows the following message: "Night time falls. If you have a night role, send this bot your action or say done via /notice"
 
 Night actions are queued and resolved simultaneously at end of the night.
+
+When a night action is accepted, the bot would confirm it via /notice: "Your <ability> on <nick> will be executed at the end of the night." For the target-less hide ability, the confirmation is "You will be hidden from night killers this night." This confirmation is separate from the Night Kill Failure rule: it only confirms that the action was queued, and no feedback is given if the kill later fails.
 
 # Upgrading
 

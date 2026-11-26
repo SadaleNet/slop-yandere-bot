@@ -182,6 +182,16 @@ class Game:
         return (f"To use your {name} ability, run /notice "
                 f"{self.bot_nick} {data.ABILITIES[name]['command']}")
 
+    def help_public(self):
+        p = self.prefix
+        return (f"Public commands: {p}nicks, {p}start, {p}join, {p}y, "
+                f"{p}vote <nick>, {p}abstain, {p}hurry, {p}terminate, {p}help")
+
+    def help_private(self):
+        return ("Private commands: done, kill <nick>, spy <nick>, "
+                "guard <nick>, hide, stalk <nick>, snoop <nick>, "
+                "upgrade <nick>, reveal, help")
+
     def role_notice(self, player):
         message = data.role_info(player.role)[2]
         text = f"You are {player.role}. {message}"
@@ -205,12 +215,17 @@ class Game:
     # ------------------------------------------------------------------
     def assign_roles(self):
         """Pick roles for all players: exactly one evil, maybe one neutral,
-        the rest good with a total ability score between 0.5*N and N."""
+        the rest good with a total ability score between 0.5*N and N.
+
+        Good/neutral roles are picked with a 50% chance of a no-ability
+        role; evil roles with a day kill are excluded from games with
+        fewer than 5 players."""
         total = len(self.players)
-        evil = self.rng.choice(data.EVIL_ROLES)
+        evil = self.rng.choice(data.evil_role_candidates(total))
         neutral = None
         if total >= 5 and self.rng.random() < 0.5:
-            neutral = self.rng.choice(data.NEUTRAL_ROLES)
+            neutral = self.pick_biased_role(
+                data.NEUTRAL_ROLES_NO_ABILITY, data.NEUTRAL_ROLES_WITH_ABILITY)
         good_count = total - 1 - (1 if neutral else 0)
         good_roles = self.roll_good_roles(good_count, total)
         roles = [evil] + good_roles
@@ -219,16 +234,30 @@ class Game:
         self.rng.shuffle(roles)
         return roles
 
+    def pick_biased_role(self, no_ability_pool, with_ability_pool):
+        """Pick a random role: 50% chance of one with no abilities,
+        50% chance of one with at least one ability."""
+        def pick(pool):
+            return self.rng.choice(pool) if pool else None
+
+        if self.rng.random() < 0.5:
+            return pick(no_ability_pool) or pick(with_ability_pool)
+        return pick(with_ability_pool) or pick(no_ability_pool)
+
     def roll_good_roles(self, count, total):
         lo = math.ceil(total * 0.5)
         hi = total
         for _ in range(200):
-            roles = [self.rng.choice(data.GOOD_ROLES) for _ in range(count)]
+            roles = [self.pick_biased_role(data.GOOD_ROLES_NO_ABILITY,
+                                           data.GOOD_ROLES_WITH_ABILITY)
+                     for _ in range(count)]
             score = sum(data.ability_score(r) for r in roles)
             if lo <= score <= hi:
                 return roles
         # Deterministic repair (rarely needed): adjust scores up/down.
-        roles = [self.rng.choice(data.GOOD_ROLES) for _ in range(count)]
+        roles = [self.pick_biased_role(data.GOOD_ROLES_NO_ABILITY,
+                                       data.GOOD_ROLES_WITH_ABILITY)
+                 for _ in range(count)]
         score = sum(data.ability_score(r) for r in roles)
         while score < lo:
             idx = self.rng.randrange(count)
@@ -286,7 +315,10 @@ class Game:
             self.cmd_abstain(nick)
         elif command == "terminate":
             self.cmd_terminate(nick)
-        # unknown commands are ignored
+        elif command == "help":
+            self.public(self.help_public())
+        else:
+            self.err(nick, f"Unknown command. Use {self.prefix}help.")
 
     def cmd_nicks(self):
         others = [n for n in self.channel_users.values()
@@ -315,6 +347,10 @@ class Game:
         # joining-window: the issuer joins the game
         if self.find_player(nick) is None:
             self.players.append(Player(nick))
+            self.public(f"{nick} has joined the game! "
+                        f"({len(self.players)} players so far)")
+        else:
+            self.err(nick, "You have already joined the game.")
 
     def cmd_hurry(self, nick):
         if self.state != IN_PROGRESS:
@@ -328,6 +364,7 @@ class Game:
             self.err(nick, "You are not a living player.")
             return
         if self.hurry_triggered or player.hurried:
+            self.err(nick, "You have already hurried.")
             return
         player.hurried = True
         living = self.living()
@@ -352,6 +389,14 @@ class Game:
                         self.notice(p.nick, "I need a decision from you.")
                         for ability in p.usable_abilities(NIGHT):
                             self.notice(p.nick, self.ability_notice(ability.name))
+        else:
+            remaining = math.ceil(len(living) / 2) - hurriers
+            if remaining == 1:
+                phrase = "1 more living player needs to hurry"
+            else:
+                phrase = (f"{remaining} more living players need to hurry")
+            self.public(f"{nick} has hurried. ({phrase} to end the phase "
+                        f"in 1 minute.)")
 
     def cmd_vote(self, nick, args):
         if self.state != IN_PROGRESS:
@@ -639,8 +684,24 @@ class Game:
         if word == "done":
             self.cmd_done(nick)
             return
+        if word == "help":
+            self.notice(nick, self.help_private())
+            return
+        if word in ("vote", "abstain"):
+            if self.state != IN_PROGRESS:
+                self.notice(nick, "There's no game going on right now.")
+            else:
+                self.notice(
+                    nick, f"Voting is only available in the public channel: "
+                          f"use {self.prefix}vote <nick> or {self.prefix}abstain.")
+            return
         if word not in data.COMMAND_ABILITIES:
-            return  # not a known ability command; ignore
+            if self.state != IN_PROGRESS:
+                self.notice(nick, "There's no game going on right now.")
+            else:
+                self.notice(nick, "Unknown command. Send 'help' to see "
+                                  "the private commands.")
+            return
         self.cmd_ability(nick, word, args)
 
     def cmd_done(self, nick):
@@ -658,6 +719,7 @@ class Game:
             self.notice(nick, "The done command can only be used at night.")
             return
         player.done = True
+        self.notice(nick, "Understood, you will do nothing else this night.")
         if not self.night_pending():
             self.end_night()
 
@@ -728,6 +790,13 @@ class Game:
         if name in ("hide", "guard", "night kill", "night spy", "stalk", "snoop"):
             target_nick = target.nick if target is not None else None
             player.night_action = (name, target_nick)
+            if name == "hide":
+                self.notice(player.nick,
+                            "You will be hidden from night killers this night.")
+            else:
+                self.notice(player.nick,
+                            f"Your {name} on {target.nick} will be executed "
+                            f"at the end of the night.")
             if self.phase == NIGHT and not self.night_pending():
                 self.end_night()
         elif name == "day kill":

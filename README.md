@@ -85,6 +85,7 @@ nick = YandereBot         ; bot nickname
 | `!abstain` | abstain from the vote; shows the vote stats |
 | `!hurry` | end the current phase in 1 minute once 50%+ of the living players hurry |
 | `!terminate` | end the game immediately (anyone may use it) |
+| `!help` | list the public commands (no descriptions) |
 
 ### Private notices (to the bot, no prefix needed)
 
@@ -92,19 +93,44 @@ nick = YandereBot         ; bot nickname
 |---|---|
 | `done` | "I will do nothing else this night" (ends the night once everyone has acted) |
 | `<ability> ...` | use an ability (e.g. `kill <t>`, `spy <t>`, `guard <t>`, `hide`, `stalk <t>`, `snoop <t>`, `upgrade <t>`, `reveal`) |
+| `help` | list the private commands (no descriptions) |
 
 Errors use the spec's stock text. For public commands the reply is prefixed
 with `<nick>: ` (e.g. `alice: You are not a living player.`); private
-replies have no prefix.
+replies have no prefix. Unknown commands are answered too: public with
+`<nick>: Unknown command. Use !help.`, private with `Unknown command. Send
+'help' to see the private commands.` A private `vote`/`abstain` gets a hint
+that voting is public-channel-only.
+
+### User feedback
+
+Actions that change game state get an acknowledgement:
+
+- joining the game during the joining window: `<nick> has joined the game!
+  (N players so far)`; re-joining: `<nick>: You have already joined the
+  game.`
+- `done` at night: `Understood, you will do nothing else this night.`
+- a night ability that gets queued: `Your <ability> on <nick> will be
+  executed at the end of the night.` (for `hide`: `You will be hidden from
+  night killers this night.`)
+- a `hurry` that doesn't reach the threshold yet: `<nick> has hurried. (N
+  more living player(s) need to hurry to end the phase in 1 minute.)`; a
+  repeated hurry: `<nick>: You have already hurried.`
+
+The spec's "no feedback" rule for failed night kills still holds: a
+blocked/hidden kill gives no notice to the killer or the victim.
 
 ### Misc. rules implemented
 
 - Roles, alignments, abilities, upgrades and the spy/reveal special tables
   are transcribed verbatim from `specs/*.tab`.
-- Role assignment: one random evil role; for 5+ players a 50% chance of one
-  random neutral role; the rest good roles, rolled so the total ability
-  score is between 0.5*N and N inclusive (+1 per good player with a
-  once/passive ability, +2 with a multiple-use ability).
+- Role assignment: one random evil role (evil roles with a day kill, i.e.
+  yandere ronin, are only assigned in games with 5+ players); for 5+ players
+  a 50% chance of one random neutral role; the rest good roles. Good and
+  neutral roles are picked with a 50% chance of a no-ability role each, but
+  the total good-player ability score is still constrained to 0.5*N..N
+  inclusive (+1 per good player with a once/passive ability, +2 with a
+  multiple-use ability) — re-rolled until in range.
 - Upgrading a top-level role grants the once-only `reveal` ability and the
   role becomes `<role>+` (the `+` is shown when revealed); such roles cannot
   be upgraded further. Evil `+` roles reveal as the good roles listed in
