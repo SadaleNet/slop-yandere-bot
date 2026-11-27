@@ -6,6 +6,7 @@ import queue
 import random
 import signal
 import sys
+import time
 
 from . import game as game_mod
 from .config import load_config
@@ -60,6 +61,7 @@ def run_bot(cfg):
     print(f"Yandere bot {cfg['nick']} connecting to {cfg['host']}:{cfg['port']} "
           f"channel {cfg['channel']} prefix {cfg['command_prefix']!r}", flush=True)
 
+    join_tick = None
     joined = False
     stop = {"flag": False}
 
@@ -74,8 +76,14 @@ def run_bot(cfg):
             event = client.events.get(timeout=0.5)
         except queue.Empty:
             game.tick()
+            if join_tick and time.monotonic() >= join_tick:
+                client.join(cfg["channel"])
+                joined = True
+                join_tick = None
+                print("joined", cfg["channel"], flush=True)
             continue
         kind = event[0]
+
 
         if kind == "welcome":
             if cfg.get("password"):
@@ -84,12 +92,11 @@ def run_bot(cfg):
                 # authenticates an already-registered nick.
                 client.privmsg("NickServ", f"LOGIN {client.nick} {cfg['password']}")
                 client.privmsg("NickServ", f"IDENTIFY {cfg['password']}")
-            if not joined:
-                client.join(cfg["channel"])
-                joined = True
-            print("connected, joined", cfg["channel"], flush=True)
+            print("connected", flush=True)
+            join_tick = time.monotonic() + 10.0  # Wait for 10 seconds before joining the channel
         elif kind == "disconnected":
             joined = False
+            join_tick = None
             print("connection lost, reconnecting...", flush=True)
         elif kind == "privmsg":
             _, sender, target, text = event
