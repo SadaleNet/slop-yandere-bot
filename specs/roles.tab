@@ -28,7 +28,7 @@ evil	yandere spy	Y	Yandere spies are yanderes that can inspect another player's 
 evil	yandere senpai	Y	Yandere senpai are yanderes that can upgrade any other player once during the day.
 evil	yandere doppelganger	N	Yandere doppelgangers are yanderes that can be safely guarded.
 evil	cloaked yandere	N	Cloaked yanderes are yanderes that look like civilians to spies. Each night, you can kill someone.
-evil	cloaked psychic yandere	Y	Cloaked psychic yanderes are yanderes that look like civilians to spies and can inspect another player's role each day. Each night, you can kill someone.
+evil	cloaked psychic yandere	Y	Cloaked psychic yanderes are yanderes that look like civilians to spies and can inspect another player's role once during a day of your choosing. Each night, you can kill someone.
 neutral	baka ranger	N	Baka rangers have no stakes in the game. You win no matter who wins. Feel free to sabotage either side, and have fun with it. You don't have any special abilities.
 neutral	myth	Y	Myths have no stakes in the game. You win no matter who wins. Feel free to sabotage either side, and have fun with it. You can hide every night.
 neutral	psychic idiot	Y	Psychic idiots have no stakes in the game. You win no matter who wins. Feel free to sabotage either side, and have fun with it. can inspect another player's role each day.

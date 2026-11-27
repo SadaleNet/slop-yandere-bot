@@ -72,7 +72,7 @@ ROLES = {
     "cloaked yandere": (ALIGNMENT_EVIL, False,
                         "Cloaked yanderes are yanderes that look like civilians to spies. Each night, you can kill someone."),
     "cloaked psychic yandere": (ALIGNMENT_EVIL, True,
-                                "Cloaked psychic yanderes are yanderes that look like civilians to spies and can inspect another player's role each day. Each night, you can kill someone."),
+                                "Cloaked psychic yanderes are yanderes that look like civilians to spies and can inspect another player's role once during a day of your choosing. Each night, you can kill someone."),
     "baka ranger": (ALIGNMENT_NEUTRAL, False,
                     "Baka rangers have no stakes in the game. You win no matter who wins. Feel free to sabotage either side, and have fun with it. You don't have any special abilities."),
     "myth": (ALIGNMENT_NEUTRAL, True,
