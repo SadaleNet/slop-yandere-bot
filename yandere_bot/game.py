@@ -185,7 +185,8 @@ class Game:
     def help_public(self):
         p = self.prefix
         return (f"Public commands: {p}nicks, {p}start, {p}join, {p}y, "
-                f"{p}vote <nick>, {p}abstain, {p}hurry, {p}terminate, {p}help")
+                f"{p}vote <nick>, {p}abstain, {p}hurry, {p}terminate, "
+                f"{p}forcestart, {p}help")
 
     def help_private(self):
         return ("Private commands: done, kill <nick>, spy <nick>, "
@@ -315,6 +316,8 @@ class Game:
             self.cmd_abstain(nick)
         elif command == "terminate":
             self.cmd_terminate(nick)
+        elif command == "forcestart":
+            self.cmd_forcestart(nick)
         elif command == "help":
             self.public(self.help_public())
         else:
@@ -351,6 +354,15 @@ class Game:
                         f"({len(self.players)} players so far)")
         else:
             self.err(nick, "You have already joined the game.")
+
+    def cmd_forcestart(self, nick):
+        if self.state == IN_PROGRESS:
+            self.err(nick, "There's already an on-going game.")
+            return
+        elif self.state == IDLE:
+            self.err(nick, "There's no game")
+            return
+        self.set_deadline(0)
 
     def cmd_hurry(self, nick):
         if self.state != IN_PROGRESS:
