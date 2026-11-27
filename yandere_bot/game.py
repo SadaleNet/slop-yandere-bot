@@ -182,6 +182,10 @@ class Game:
         return (f"To use your {name} ability, run /notice "
                 f"{self.bot_nick} {data.ABILITIES[name]['command']}")
 
+    def ability_done_notice(self):
+        return (f"To decide not to use any further night ability, "
+                f"run /notice {self.bot_nick} done")
+
     def help_public(self):
         p = self.prefix
         return (f"Public commands: {p}nicks, {p}start, {p}join, {p}y, "
@@ -401,6 +405,7 @@ class Game:
                         self.notice(p.nick, "I need a decision from you.")
                         for ability in p.usable_abilities(NIGHT):
                             self.notice(p.nick, self.ability_notice(ability.name))
+                        self.notice(p.nick, self.ability_done_notice())
         else:
             remaining = math.ceil(len(living) / 2) - hurriers
             if remaining == 1:
@@ -573,10 +578,12 @@ class Game:
         self.night_deaths = []
         self.public(self.players_line())
         self.public("Night time falls. If you have a night role, send this bot "
-                    "your action or say done via /notice")
+                    "your action via /notice")
         for p in self.living():
             for ability in p.usable_abilities(NIGHT):
                 self.notice(p.nick, self.ability_notice(ability.name))
+            if p.usable_abilities(NIGHT):
+                self.notice(p.nick, self.ability_done_notice())
         self.set_deadline(self.night_timeout)
         if not self.night_pending():
             # No living player has a usable night ability, so the night
