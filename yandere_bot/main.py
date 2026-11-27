@@ -95,9 +95,9 @@ def run_bot(cfg):
             _, sender, target, text = event
             if sender is None or sender.lower() == cfg["nick"].lower():
                 continue
-            if not target.startswith("#") or target != cfg["channel"]:
-                continue
-            if text.startswith(cfg["command_prefix"]):
+            if target.lower() == cfg["nick"].lower():
+                game.on_private_message(sender, text)
+            if target == cfg["channel"] and text.startswith(cfg["command_prefix"]):
                 game.on_public_command(sender, text[len(cfg["command_prefix"]):])
         elif kind == "notice":
             _, sender, target, text = event
