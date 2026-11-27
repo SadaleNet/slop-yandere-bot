@@ -39,7 +39,7 @@ def env_int(name, default):
 
 def build_game(cfg, client):
     seed = os.environ.get("YANDERE_RNG_SEED")
-    rng = random.Random(int(seed)) if seed else random.Random()
+    rng = random.SystemRandom()
     return game_mod.Game(
         Messenger(client, cfg["channel"]),
         rng=rng,

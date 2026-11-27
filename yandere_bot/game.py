@@ -106,7 +106,7 @@ class Game:
                  night_timeout=DEFAULT_NIGHT_TIMEOUT,
                  hurry_timeout=DEFAULT_HURRY_TIMEOUT):
         self.m = messenger
-        self.rng = rng if rng is not None else random.Random()
+        self.rng = rng if rng is not None else random.SystemRandom()
         self.now = now if now is not None else time.time
         self.prefix = prefix
         self.bot_nick = bot_nick
