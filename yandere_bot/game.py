@@ -590,11 +590,6 @@ class Game:
             p.reset_phase()
         self.hurry_triggered = False
         self.public(self.players_line())
-        if self.night_deaths:
-            self.announce_night_deaths(self.night_deaths)
-            self.night_deaths = []
-        else:
-            self.public("The dawn comes, and it seems everyone survived the night.")
         for p in self.living():
             for ability in p.usable_abilities(DAY):
                 self.notice(p.nick, self.ability_notice(ability.name))
@@ -619,10 +614,14 @@ class Game:
             p.alive = False
             self.night_deaths.append(p)
         self.send_night_reports()
+        if self.night_deaths:
+            self.announce_night_deaths(self.night_deaths)
+            self.night_deaths = []
+        else:
+            self.public("The dawn comes, and it seems everyone survived the night.")
         if self.check_game_end():
             # The game ended at the end of the night: the day never
-            # starts, but the night's deaths are still announced.
-            self.announce_night_deaths(deaths)
+            # starts
             return
         self.start_day()
 
