@@ -1349,9 +1349,29 @@ class TestEndOfGame(unittest.TestCase):
         vote(g, A, C); vote(g, C, D); vote(g, D, C)
         self.assertTrue(m.has_public(f"You lynch {C}, and it turns out {C} was NOT a yandere!"))
         # night 2: A kills D -> 1 evil vs 0 non-evil -> evil wins
+        # (the game actually ends at the day-2 lynch, when 1 evil vs
+        # 1 non-evil remain; the "kill D" below is ignored, no game on)
         note(g, A, f"kill {D}")
         self.assertEqual(g.state, game.IDLE)
         self.assertTrue(m.has_public("Game over! The yandere wins!"))
+
+    def test_night_deaths_announced_when_game_ends(self):
+        # 4 players: the yandere kills a civilian while the guardian
+        # guards the yandere (and dies). 1 evil vs 1 non-evil remains
+        # -> evil wins at the end of the night, and both of the night's
+        # deaths are announced after the victory message.
+        g, m, t = make_game(seed=53)
+        n = begin_game(g, m, t, ["yandere", "guardian", "civilian", "civilian"])
+        A, B, C, D = n
+        no_lynch_day4(g, n)
+        note(g, A, f"kill {C}")
+        note(g, B, f"guard {A}")
+        self.assertEqual(g.state, game.IDLE)
+        self.assertTrue(m.has_public("Game over! The yandere wins!"))
+        self.assertTrue(m.has_public("Morning comes with the stench of death."))
+        tail = m.publics[m.publics.index("Game over! The yandere wins!") + 1:]
+        self.assertIn(f"{C}, who is NOT a yandere", " ".join(tail))
+        self.assertIn(f"{B}, who is NOT a yandere", " ".join(tail))
 
 
 # ---------------------------------------------------------------------------

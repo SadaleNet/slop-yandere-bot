@@ -169,5 +169,12 @@ class IRCClient:
             self.events.put(("quit", sender))
         elif command == "NICK" and params and sender:
             self.events.put(("nick", sender, params))
+        elif command == "PING":
+            # Reply to the server's keep-alive pings, otherwise the
+            # server drops the connection after a ping timeout.
+            if params is not None:
+                self.send(f"PONG :{params}")
+            elif args:
+                self.send(f"PONG {args[0]}")
         else:
             self.events.put(("raw", command, line))

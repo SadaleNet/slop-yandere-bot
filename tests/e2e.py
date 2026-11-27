@@ -47,12 +47,18 @@ class FakeUser:
         self.pubmsgs = []    # (sender, target, text)
         self.notices = []    # (sender, target, text)
         self.joins = []      # nicks that joined (incl. ourselves)
+        self.leaves = []     # nicks that left (PART/QUIT)
         self.channel = None
         self.channel_members = set()  # from NAMES (353), updated on JOIN/PART/QUIT
         self._lock = threading.Lock()
 
     def connect(self):
         self.sock = socket.create_connection((SERVER, PORT), timeout=10)
+        # Block indefinitely on recv after connecting: the channel can be
+        # silent for minutes, and a recv timeout (socket.timeout is an
+        # OSError) would kill the reader thread, which would stop answering
+        # the server's PINGs and get the connection dropped.
+        self.sock.settimeout(None)
         self.sock.sendall(f"NICK :{self.nick}\r\n".encode())
         self.sock.sendall(f"USER {self.nick} 0 * :{self.nick}\r\n".encode())
         threading.Thread(target=self._read_loop, daemon=True).start()
@@ -71,7 +77,13 @@ class FakeUser:
                 line, buf = buf.split(b"\n", 1)
                 line = line.decode("utf-8", "replace").rstrip("\r")
                 if line:
-                    self._dispatch(line)
+                    try:
+                        self._dispatch(line)
+                    except Exception:
+                        import traceback, sys
+                        print(f"[{self.nick}] _dispatch crashed on: {line!r}",
+                              file=sys.stderr)
+                        traceback.print_exc(file=sys.stderr)
 
     def _dispatch(self, line):
         prefix, rest = (line[1:].split(" ", 1) if line.startswith(":")
@@ -90,6 +102,15 @@ class FakeUser:
                 args = args[:i]
                 break
         sender = prefix.split("!")[0] if prefix else None
+        if cmd == "PING":
+            # Answer the server's keep-alive pings, otherwise the server
+            # drops this (fake) connection after a ping timeout.
+            token = params if params is not None else (args[0] if args else "")
+            try:
+                self.sock.sendall(f"PONG :{token}\r\n".encode())
+            except OSError:
+                pass
+            return
         with self._lock:
             if cmd == "001":
                 self.welcome.set()
@@ -101,6 +122,14 @@ class FakeUser:
                 self.joins.append(sender)
                 if args[0] == self.channel and sender:
                     self.channel_members.add(sender)
+            elif cmd == "PART" and args:
+                if args[0] == self.channel and sender:
+                    self.leaves.append(sender)
+                    self.channel_members.discard(sender)
+            elif cmd == "QUIT":
+                if sender:
+                    self.leaves.append(sender)
+                    self.channel_members.discard(sender)
             elif cmd == "353" and args:
                 # "353 <nick> = #chan :nicks..."
                 if len(args) >= 3 and args[2] == self.channel and params:
@@ -207,6 +236,7 @@ def run_game(users, bot, log):
     # the bot joining before/after the users, no JOIN-event race).
     deadline = time.time() + 20
     bot_nick = None
+    bot_joined_at = None
     while time.time() < deadline:
         for u in users.values():
             with u._lock:
@@ -217,6 +247,7 @@ def run_game(users, bot, log):
             elif len(strangers) > 1:
                 raise AssertionError(f"unexpected channel members: {strangers}")
         if bot_nick:
+            bot_joined_at = time.time()
             break
         time.sleep(0.2)
     assert bot_nick, "bot did not join the channel"
@@ -224,6 +255,13 @@ def run_game(users, bot, log):
 
     botn = {bot_nick}
     first = users[USER_NICKS[0]]
+
+    def bot_leaves():
+        found = []
+        for u in users.values():
+            with u._lock:
+                found.extend(n for n in u.leaves if n in botn)
+        return found
 
     # -- nicks command ------------------------------------------------------
     first.privmsg(CHANNEL, "!nicks")
@@ -381,6 +419,24 @@ def run_game(users, bot, log):
     for line in tail:
         print("     ", line)
     assert bot.poll() is None, "bot process died during the game"
+    assert not bot_leaves(), f"bot left the channel during the game: {bot_leaves()}"
+
+    # -- the bot must survive idle PING cycles ------------------------------
+    # The local server PINGs every 90s and drops clients that miss two
+    # pings; an unanswered PING used to disconnect the idle bot.
+    idle_seconds = int(os.environ.get("YANDERE_E2E_IDLE_SECONDS", "200"))
+    idle_deadline = bot_joined_at + idle_seconds
+    print(f"[e2e] idling the bot until {idle_seconds}s have passed "
+          f"(across {idle_seconds // 90} PING cycles)...")
+    while time.time() < idle_deadline:
+        time.sleep(1)
+    assert not bot_leaves(), f"bot left the channel while idle: {bot_leaves()}"
+    first.privmsg(CHANNEL, "!nicks")
+    msg = first.wait_for(botn,
+                         lambda t: "A Yandere game is starting" in t,
+                         timeout=30)
+    assert msg, "bot did not answer !nicks after idle PING cycles"
+    print("[e2e] bot survived idle PING cycles and still answers")
 
 
 if __name__ == "__main__":

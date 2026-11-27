@@ -78,6 +78,15 @@ class TestDispatch(unittest.TestCase):
         for s in sent:
             self.assertLessEqual(len(s.encode("utf-8")), 512)
 
+    def test_ping_replies_with_pong(self):
+        sent = []
+        self.client.send = lambda line: sent.append(line)
+        self.client._sock = True
+        self.events([":server PING :irc.example.com"])
+        self.assertEqual(sent, ["PONG :irc.example.com"])
+        self.events([":server PING irc.example.com"])
+        self.assertEqual(sent[1:], ["PONG irc.example.com"])
+
     def test_nick_collision(self):
         sent = []
         self.client.send = lambda line: sent.append(line)

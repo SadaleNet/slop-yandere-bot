@@ -197,6 +197,8 @@ Except for the start of the game, one of the following messages would also be sh
 	* "Morning comes with the stench of death."
 	* Also show the death messages. If multiple players had been killed, show multiple death messages
 
+If the game ended at the end of the night (no day follows), these death messages would still be shown, after the game-over announcement and the role reveal.
+
 During the day, all players would discuss and vote to lynch one of the living players. At first, all players are voting for "undecided". The player can choose to either vote for a living player or vote to abstain.
 At the end of the day, if 50% or more of the living players have voted a certain player, that player would be lynched. If it's a tie, no one would be lynched. One of the following messages would be shown:
 

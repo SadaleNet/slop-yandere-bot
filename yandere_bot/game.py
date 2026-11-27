@@ -579,9 +579,7 @@ class Game:
         self.hurry_triggered = False
         self.public(self.players_line())
         if self.night_deaths:
-            self.public("Morning comes with the stench of death.")
-            for p in self.night_deaths:
-                self.public(self.death_message(p))
+            self.announce_night_deaths(self.night_deaths)
             self.night_deaths = []
         else:
             self.public("The dawn comes, and it seems everyone survived the night.")
@@ -610,8 +608,17 @@ class Game:
             self.night_deaths.append(p)
         self.send_night_reports()
         if self.check_game_end():
+            # The game ended at the end of the night: the day never
+            # starts, but the night's deaths are still announced.
+            self.announce_night_deaths(deaths)
             return
         self.start_day()
+
+    def announce_night_deaths(self, deaths):
+        if deaths:
+            self.public("Morning comes with the stench of death.")
+            for p in deaths:
+                self.public(self.death_message(p))
 
     def resolve_night(self):
         kills, guards, hiders = [], [], set()
