@@ -12,6 +12,7 @@ DEFAULTS = {
     "channel": "#yandere",
     "nick": "YandereBot",
     "command_prefix": "!",
+    "tls": "0",
 }
 
 REQUIRED = ("server", "channel", "nick", "command_prefix")
@@ -78,5 +79,11 @@ def load_config(path):
 
     if not cfg["nick"] or any(c in cfg["nick"] for c in " \t:!?@&\r\n"):
         raise ConfigError(f"invalid nick: {cfg['nick']!r}")
+
+    if "ssl" in values and values["ssl"]:
+        try:
+            cfg["ssl"] = bool(int(values["ssl"]))
+        except ValueError:
+            cfg["ssl"] = 0
 
     return cfg

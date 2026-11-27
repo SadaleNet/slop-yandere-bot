@@ -54,7 +54,7 @@ def build_game(cfg, client):
 
 def run_bot(cfg):
     client = IRCClient(cfg["host"], cfg["port"], cfg["nick"], cfg["channel"],
-                       cfg.get("password"))
+                       cfg.get("password"), cfg.get("ssl"))
     game = build_game(cfg, client)
     client.start()
     print(f"Yandere bot {cfg['nick']} connecting to {cfg['host']}:{cfg['port']} "

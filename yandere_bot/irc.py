@@ -9,18 +9,20 @@ import queue
 import random
 import socket
 import threading
+import ssl
 
 MAX_LINE_LEN = 400  # stay well under the IRC 512-byte limit
 
 
 class IRCClient:
-    def __init__(self, host, port, nick, channel, password=None):
+    def __init__(self, host, port, nick, channel, password=None, ssl_enabled=0):
         self.host = host
         self.port = port
         self.nick = nick
         self.channel = channel
         self.password = password
         self.events = queue.Queue()
+        self._sock_ssl_context = ssl.create_default_context() if ssl_enabled else None
         self._sock = None
         self._send_lock = threading.Lock()
         self._stop_event = threading.Event()
@@ -83,6 +85,8 @@ class IRCClient:
         while not self._stop_event.is_set():
             try:
                 sock = socket.create_connection((self.host, self.port), timeout=15)
+                if self._sock_ssl_context is not None:
+                    sock = self._sock_ssl_context.wrap_socket(sock, server_hostname=self.host)
                 # Block indefinitely afterwards: an IRC connection is
                 # normally silent for minutes, and a recv timeout would
                 # tear down the connection.
