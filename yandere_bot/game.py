@@ -848,6 +848,8 @@ class Game:
             new_role = base + "+"
         target.assign_role(new_role, self.rng)
         self.public(f"{target.nick} has been upgraded!")
+        self.notice(target.nick, "You have been upgraded! "
+                    "Here's information of your new role:")
         self.notice(target.nick, self.role_notice(target))
         for name, usage in data.role_abilities(new_role):
             if usage != USAGE_PASSIVE:
