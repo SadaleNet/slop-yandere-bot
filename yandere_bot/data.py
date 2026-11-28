@@ -56,7 +56,7 @@ ROLES = {
     "shisho": (ALIGNMENT_GOOD, True,
                "Shisho can upgrade any other player once each day."),
     "trap": (ALIGNMENT_EVIL, False,
-             "Traps are normal civilians with no special abilities, except you only win if the yanderes win. You want to sabotage the game in favor of the yanderes. Spies will mistake you for a good role."),
+             "Traps are yanderes, except that you have no special abilities and cannot kill at night. You want to sabotage the game in favor of the yanderes. Spies will mistake you for a good role."),
     "yandere": (ALIGNMENT_EVIL, False,
                 "Yanderes are the villains of the game. Each night, you can kill someone."),
     "yandere ronin": (ALIGNMENT_EVIL, True,

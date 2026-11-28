@@ -20,7 +20,7 @@ good	snoop	N	Snoops look like yanderes, but can inspect another player's alignme
 good	detective	Y	Detectives look like yanderes, but can inspect another player's alignment each night.
 good	sensei	N	Sensei can upgrade any other player once during a day of your choosing.
 good	shisho	Y	Shisho can upgrade any other player once each day.
-evil	trap	N	Traps are normal civilians with no special abilities, except you only win if the yanderes win. You want to sabotage the game in favor of the yanderes. Spies will mistake you for a good role.
+evil	trap	N	Traps are yanderes, except that you have no special abilities and cannot kill at night. You want to sabotage the game in favor of the yanderes. Spies will mistake you for a good role.
 evil	yandere	N	Yanderes are the villains of the game. Each night, you can kill someone.
 evil	yandere ronin	Y	Yandere ronins are yanderes that has the ability to single-handedly kill a player of their choosing once during a day of your choosing.
 evil	psychic yandere	N	Psychic yanderes are yanderes that can inspect another player's role one time during a day of your choosing.
