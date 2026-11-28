@@ -83,7 +83,7 @@ nick = YandereBot         ; bot nickname
 | `!start` (or `!join` / `!y`) | open the joining window / join the game during it |
 | `!vote <player>` | vote for a living player (or yourself); shows the vote stats |
 | `!abstain` | abstain from the vote; shows the vote stats |
-| `!hurry` | end the current phase in 1 minute once 50%+ of the living players hurry |
+| `!hurry` | In-game: end the current phase in 1 minute once 50%+ of the living players hurry; Joining window: force starting the game without waiting |
 | `!terminate` | end the game immediately (anyone may use it) |
 | `!help` | list the public commands (no descriptions) |
 
