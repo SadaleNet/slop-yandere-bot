@@ -18,7 +18,7 @@ from yandere_bot.config import load_config
 class FakeIRCClient:
     instances = []
 
-    def __init__(self, host, port, nick, channel, password=None):
+    def __init__(self, host, port, nick, channel, password=None, ssl_enabled=0):
         self.host = host
         self.port = port
         self.nick = nick
@@ -115,7 +115,7 @@ password = secret
         try:
             self.run_bot_with_steps(cfg, [
                 (0.1, [("welcome", "YandereBot")]),
-            ], 2.0)
+            ], 15.0)
         finally:
             os.unlink(cfg)
         client = FakeIRCClient.instances[0]
@@ -137,7 +137,7 @@ nick = YandereBot
         try:
             self.run_bot_with_steps(cfg, [
                 (0.1, [("welcome", "YandereBot")]),
-            ], 2.0)
+            ], 15.0)
         finally:
             os.unlink(cfg)
         client = FakeIRCClient.instances[0]

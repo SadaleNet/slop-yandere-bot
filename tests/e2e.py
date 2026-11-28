@@ -360,8 +360,8 @@ def run_game(users, bot, log):
                 users[nick].privmsg(CHANNEL, f"!vote {target}")
             # wait for night or the end
             msg = first.wait_for(botn, lambda t:
-                                 t == "Night time falls. If you have a night role, "
-                                 "send this bot your action or say done via /notice"
+                                 t == "Night time falls. If you have a night role, send "
+                                 "this bot your action via /notice"
                                  or end_re.match(t), timeout=40)
             apply_death_messages()
             if end_re.match(msg):

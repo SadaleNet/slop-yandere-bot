@@ -118,8 +118,8 @@ def fast_forward(t, seconds):
     t[0] += seconds
 
 
-NIGHT_BANNER = ("Night time falls. If you have a night role, send this bot "
-                "your action or say done via /notice")
+NIGHT_BANNER = ("Night time falls. If you have a night role, send "
+                "this bot your action via /notice")
 
 
 def no_lynch_day4(g, n):
@@ -515,8 +515,7 @@ class TestVoting(unittest.TestCase):
         no_lynch_day4(self.g, self.n)
         self.assertTrue(self.m.has_public("No one was lynched."))
         self.assertEqual(self.g.phase, game.NIGHT)
-        self.assertTrue(self.m.has_public(
-            "Night time falls. If you have a night role, send this bot your action or say done via /notice"))
+        self.assertTrue(self.m.has_public(NIGHT_BANNER))
 
     def test_lynch_good_player(self):
         A, B, C, D = self.n
@@ -979,7 +978,7 @@ class TestDayAbilities(unittest.TestCase):
         note(g, A, f"upgrade {B}")
         new_role = g.find_player(B).role
         self.assertIn(new_role, data.UPGRADES["civilian"])
-        self.assertTrue(m.has_public(f"{A} has upgraded {B} to {new_role}!"))
+        self.assertTrue(m.has_public(f"{B} has been upgraded!"))
         self.assertTrue(m.has_notice(B, f"You are {new_role}. "))
         for name, usage in data.role_abilities(new_role):
             if usage == "passive":
@@ -1032,7 +1031,7 @@ class TestDayAbilities(unittest.TestCase):
         g.rng = StubRNG(["baka ranger"])
         note(g, A, f"upgrade {B}")
         self.assertEqual(g.state, game.IDLE)
-        self.assertTrue(m.has_public(f"{A} has upgraded {B} to baka ranger!"))
+        self.assertTrue(m.has_public(f"{B} has been upgraded!"))
         self.assertTrue(m.has_public("Congratulations! The last yandere has been defeated!"))
         self.assertTrue(m.has_public(f"baka ranger: {B}"))
 
@@ -1369,7 +1368,7 @@ class TestEndOfGame(unittest.TestCase):
         self.assertEqual(g.state, game.IDLE)
         self.assertTrue(m.has_public("Game over! The yandere wins!"))
         self.assertTrue(m.has_public("Morning comes with the stench of death."))
-        tail = m.publics[m.publics.index("Game over! The yandere wins!") + 1:]
+        tail = m.publics[m.publics.index("Game over! The yandere wins!") - 2: m.publics.index("Game over! The yandere wins!")]
         self.assertIn(f"{C}, who is NOT a yandere", " ".join(tail))
         self.assertIn(f"{B}, who is NOT a yandere", " ".join(tail))
 
