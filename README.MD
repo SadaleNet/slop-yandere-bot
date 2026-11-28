@@ -121,12 +121,13 @@ However, upgraded top level yandere roles won't be revealed as such, including t
 
 | Role | Revealed Role |
 | ---- | ------------- |
-| yandere spy+ | spy |
-| yandere senpai+ | shisho |
-| yandere ronin+ | samurai |
-| cloaked psychic yandere+ | guardian^ |
+| yandere spy+ | spy+ ^ |
+| yandere senpai+ | shisho+ ^ |
+| yandere ronin+ | samurai+ ^ |
+| cloaked psychic yandere+ | guardian+ $ |
 
-^ Inconsistency in revealed role and its actual ability. Don't get caught for that if you happened to be such a Yandere! :D
+* ^ Unlike an actual spy, yandere spy can only spy once. Same goes for yandere senpai and yandere ronin. So don't get caught if you happened to be such a Yandere! :D
+* $ Inconsistency in revealed role and its actual ability. Don't get caught! :D
 
 Safe roles of revealing: hikikomori, shogun, day spy, stalker, baka roles
 

@@ -283,10 +283,10 @@ SPY_SPECIAL = {
 #   evil role (with '+') -> role it is revealed as
 # ---------------------------------------------------------------------------
 REVEAL_SPECIAL = {
-    "yandere spy+": "spy",
-    "yandere senpai+": "shisho",
-    "yandere ronin+": "samurai",
-    "cloaked psychic yandere+": "guardian",
+    "yandere spy+": "spy+",
+    "yandere senpai+": "shisho+",
+    "yandere ronin+": "samurai+",
+    "cloaked psychic yandere+": "guardian+",
 }
 
 # ---------------------------------------------------------------------------

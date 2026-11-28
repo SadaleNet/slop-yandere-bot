@@ -1053,7 +1053,7 @@ class TestDayAbilities(unittest.TestCase):
         note(g, A, f"upgrade {B}")  # top-level evil -> yandere spy+
         self.assertEqual(g.find_player(B).role, "yandere spy+")
         note(g, B, "reveal")
-        self.assertEqual(m.last_public(), f"{B} is revealed as spy!")
+        self.assertEqual(m.last_public(), f"{B} is revealed as spy+!")
 
 
 # ---------------------------------------------------------------------------
