@@ -8,7 +8,7 @@ This is an AI-assisted remake of the [Yandere IRC game bot hosted in Freenode](h
 
 The LLM model I used is Qwen3.8 27B Q6 (kv cache q8) via llama.cpp, with pi harness.
 
-At first I manually wrote the specification in the specs/ folder. It took me quite a while to dig up the old game's log and [the old PHP source code](https://launchpad.net/yandere). Then I asked the LLM to review and revised the specs. After that I asked the LLM to generate the code in Python.
+At first I manually wrote the specification in the specs/ folder. It took me hours to manually organize the old gameplay's log and [the old PHP source code](https://launchpad.net/yandere) and put them together into a specification document. Then I asked the LLM to review and revised my manually created specs. After that I asked the LLM to generate the code in Python.
 
 Then I manually tested it and found a few bug and I asked the LLM to fix them.
 
