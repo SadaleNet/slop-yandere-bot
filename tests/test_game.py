@@ -423,8 +423,11 @@ class TestStartFlow(unittest.TestCase):
                          "This game has 1 yandere(s). It's your job to determine the yanderes.")
         # day start
         self.assertEqual(publics[intro_idx + 2], "This game starts at DAY. Discuss.")
+        # day end condition
+        self.assertEqual(publics[intro_idx + 3], "The day ends as soon as everyone had casted their vote. "
+                                                 "If you have any day abilities, use them before voting.")
         # player list
-        self.assertEqual(publics[intro_idx + 3], "Current players: " + ", ".join(nicks))
+        self.assertEqual(publics[intro_idx + 4], "Current players: " + ", ".join(nicks))
         # per-player notices
         for p in g.players:
             self.assertTrue(m.has_notice(p.nick, f"You are {p.role}. "), p.nick)

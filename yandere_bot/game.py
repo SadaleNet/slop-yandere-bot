@@ -535,6 +535,8 @@ class Game:
         self.public(f"This game has {self.count_alignment(data.ALIGNMENT_EVIL)} "
                     f"yandere(s). It's your job to determine the yanderes.")
         self.public("This game starts at DAY. Discuss.")
+        self.public("The day ends as soon as everyone had casted their vote. "
+                    "If you have any day abilities, use them before voting.")
         self.public(self.players_line())
 
         for player in self.players:
@@ -583,6 +585,8 @@ class Game:
             self.end_night()
 
     def start_day(self):
+        self.public("The day ends as soon as everyone had casted their vote. "
+                    "If you have any day abilities, use them before voting.")
         self.phase = DAY
         for p in self.players:
             p.reset_phase()
