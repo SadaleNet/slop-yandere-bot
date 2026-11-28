@@ -834,6 +834,7 @@ class Game:
     def do_day_kill(self, killer, victim):
         victim.alive = False
         self.public(self.death_message(victim))
+        self.public(self.players_line())
         for p in self.players:
             if p.alive and p.vote == victim.nick:
                 p.vote = None
