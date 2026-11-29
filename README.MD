@@ -156,8 +156,8 @@ This remake is mostly the same as original. However, there's still some differen
 * Some yandere roles have been nerfed. Now that except for night kill, none of them can use their ability multiple times (except for yandere spy)
 * Yandere now has night kill ability instead of having to vote to kill someone at night
 * The role assignment mechanism had been revamped. New algorithm: 
-	* There's always just one Yandere. The role get chosen for the yandere is random
-	* If there're 5+ players, there 50% chance that a neutral (baka) role would be generated. The baka role got chosen's random
+	* There's always just one Yandere. The role get chosen for the yandere is random (even chance for all kind of yandere roles)
+	* If there're 5+ players, there 50% chance that a neutral (baka) role would be generated. The baka role got chosen's 50% chance for baka ranger, another 50% chance for other baka roles.
 	* For the remaining roles, they're of good alignment:
 		* For each player, there's 50% chance that they'd have no ability (civilian, janitor or tsundere)
 		* Another 50% chance that they'd get assigned to a random good role
